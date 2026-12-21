@@ -1,5 +1,6 @@
 name: Build and Push Django Image
 
+
 on:
   push:
     branches:
@@ -8,7 +9,7 @@ on:
 
 jobs:
   build-and-push:
-    runs-on: windows-latest
+    runs-on: ubuntu-latest
 
     steps:
       - name: Checkout code
