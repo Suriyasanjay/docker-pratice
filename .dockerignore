@@ -1,0 +1,40 @@
+# Virtual environments
+venv/
+.venv/
+env/
+
+# Python cache
+__pycache__/
+*.py[cod]
+*.pyo
+
+# Git
+.git/
+.gitignore
+
+# Local environment and secrets
+.env
+.env.*
+!.env.example
+
+
+
+# Test and coverage files
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Editor / OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Collected static files and user uploads
+staticfiles/
+media/
+
+# Docker artifacts
+Dockerfile*
+docker-compose*.yml
+compose*.yaml

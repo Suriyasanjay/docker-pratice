@@ -1,0 +1,54 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Analytics · PlaceHub{% endblock %}
+{% block heading %}Analytics{% endblock %}
+{% block content %}
+<div class="page-head"><div><h2 class="section-title" style="font-size:18px">Placement Analytics</h2><div class="sub">All metrics computed live. Apply filters to slice the data.</div></div></div>
+
+<div class="card mb"><div class="card-body">
+    <form id="analyticsFilters" class="filter-panel">
+        <div class="filter-item"><label>Year</label><select class="form-control form-select" name="passout_year"><option value="">All</option>{% for y in years %}<option value="{{ y }}">{{ y }}</option>{% endfor %}</select></div>
+        <div class="filter-item"><label>Department</label><select class="form-control form-select" name="department"><option value="">All</option>{% for d in departments %}<option value="{{ d }}">{{ d }}</option>{% endfor %}</select></div>
+        <div class="filter-item"><label>Specialization</label><select class="form-control form-select" name="specialization"><option value="">All</option>{% for s in specializations %}<option value="{{ s }}">{{ s }}</option>{% endfor %}</select></div>
+        <div class="filter-item"><label>Category</label><select class="form-control form-select" name="category"><option value="">All</option>{% for c in categories %}<option value="{{ c }}">{{ c }}</option>{% endfor %}</select></div>
+        <div class="filter-item"><label>Intellect</label><select class="form-control form-select" name="intellect"><option value="">All</option>{% for i in intellects %}<option value="{{ i }}">{{ i }}</option>{% endfor %}</select></div>
+        <button class="btn btn-primary btn-sm" id="applyFilters" data-testid="apply-filters"><i class="fa-solid fa-filter"></i> Apply</button>
+        <button class="btn btn-ghost btn-sm" id="resetFilters">Reset</button>
+    </form>
+</div></div>
+
+<div class="kpi-grid">
+    <div class="kpi"><div class="kpi-icon ic-blue"><i class="fa-solid fa-user-graduate"></i></div><div class="kpi-label">Total Students</div><div class="kpi-value" id="kpiTotal">—</div></div>
+    <div class="kpi"><div class="kpi-icon ic-green"><i class="fa-solid fa-award"></i></div><div class="kpi-label">Placed</div><div class="kpi-value" id="kpiPlaced">—</div></div>
+    <div class="kpi"><div class="kpi-icon ic-amber"><i class="fa-solid fa-spinner"></i></div><div class="kpi-label">In Progress</div><div class="kpi-value" id="kpiProgress">—</div></div>
+    <div class="kpi"><div class="kpi-icon ic-red"><i class="fa-solid fa-user-xmark"></i></div><div class="kpi-label">Not Placed</div><div class="kpi-value" id="kpiNotPlaced">—</div></div>
+</div>
+<div class="kpi-grid">
+    <div class="kpi"><div class="kpi-icon ic-green"><i class="fa-solid fa-percent"></i></div><div class="kpi-label">Placement %</div><div class="kpi-value" id="kpiPct">—</div></div>
+    <div class="kpi"><div class="kpi-icon ic-blue"><i class="fa-solid fa-arrow-up"></i></div><div class="kpi-label">Highest Package</div><div class="kpi-value" id="salHigh" style="font-size:20px">—</div></div>
+    <div class="kpi"><div class="kpi-icon ic-cyan"><i class="fa-solid fa-arrow-down"></i></div><div class="kpi-label">Lowest Package</div><div class="kpi-value" id="salLow" style="font-size:20px">—</div></div>
+    <div class="kpi"><div class="kpi-icon ic-violet"><i class="fa-solid fa-scale-balanced"></i></div><div class="kpi-label">Avg / Median</div><div class="kpi-value" style="font-size:16px"><span id="salAvg">—</span> · <span id="salMedian">—</span></div></div>
+</div>
+
+<div class="chart-grid grid-2 mb">
+    <div class="card"><div class="card-head"><h3>Department Analytics</h3></div><div class="card-body"><div class="chart-box"><canvas id="aDept"></canvas></div></div></div>
+    <div class="card"><div class="card-head"><h3>Category Analytics</h3></div><div class="card-body"><div class="chart-box"><canvas id="aCategory"></canvas></div></div></div>
+</div>
+<div class="chart-grid grid-2 mb">
+    <div class="card"><div class="card-head"><h3>Intellect Analytics</h3></div><div class="card-body"><div class="chart-box"><canvas id="aIntellect"></canvas></div></div></div>
+    <div class="card"><div class="card-head"><h3>Salary Distribution</h3></div><div class="card-body"><div class="chart-box"><canvas id="aSalary"></canvas></div></div></div>
+</div>
+<div class="chart-grid grid-2 mb">
+    <div class="card"><div class="card-head"><h3>Monthly Placement</h3></div><div class="card-body"><div class="chart-box"><canvas id="aMonthly"></canvas></div></div></div>
+    <div class="card"><div class="card-head"><h3>Interview Round Conversion</h3></div><div class="card-body"><div class="chart-box"><canvas id="aRounds"></canvas></div></div></div>
+</div>
+
+<div class="card">
+    <div class="card-head"><h3><i class="fa-solid fa-list-check" style="color:var(--primary)"></i> Interview Round Analytics</h3></div>
+    <div class="table-wrap"><table class="data">
+        <thead><tr><th>Round</th><th>Participants</th><th>Cleared</th><th>Eliminated</th><th>Conversion %</th></tr></thead>
+        <tbody id="roundTableBody"><tr><td colspan="5"><div class="spinner"></div></td></tr></tbody>
+    </table></div>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{% static 'js/analytics.js' %}"></script>{% endblock %}

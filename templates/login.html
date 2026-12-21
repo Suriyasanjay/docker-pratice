@@ -1,0 +1,58 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login · Placement Management System</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}?v=3">
+</head>
+<body class="login-body">
+    <div class="login-split">
+        <div class="login-hero">
+            <div class="login-hero-inner">
+                <div class="brand brand-lg">
+                    <div class="brand-mark"><i class="fa-solid fa-graduation-cap"></i></div>
+                    <span class="brand-title">PlaceHub</span>
+                </div>
+                <h2>Placement Management System</h2>
+                <p>Track students, company drives, interview rounds and placements — all in one professional coordinator workspace.</p>
+                <ul class="hero-points">
+                    <li><i class="fa-solid fa-circle-check"></i> Round-by-round interview tracking</li>
+                    <li><i class="fa-solid fa-circle-check"></i> Live analytics &amp; Chart.js dashboards</li>
+                    <li><i class="fa-solid fa-circle-check"></i> Excel / CSV import &amp; export</li>
+                </ul>
+            </div>
+        </div>
+        <div class="login-panel">
+            <div class="login-card">
+                <h1>Welcome back</h1>
+                <p class="muted">Sign in to your coordinator account</p>
+                {% if messages %}
+                    {% for message in messages %}
+                    <div class="inline-alert inline-alert-{{ message.tags }}" data-testid="login-error">{{ message }}</div>
+                    {% endfor %}
+                {% endif %}
+                <form method="post" class="login-form">
+                    {% csrf_token %}
+                    <label>Username</label>
+                    <div class="input-icon">
+                        <i class="fa-solid fa-user"></i>
+                        <input type="text" name="username" required autofocus data-testid="login-username" placeholder="admin">
+                    </div>
+                    <label>Password</label>
+                    <div class="input-icon">
+                        <i class="fa-solid fa-lock"></i>
+                        <input type="password" name="password" required data-testid="login-password" placeholder="••••••••">
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-block" data-testid="login-submit">Sign In <i class="fa-solid fa-arrow-right-to-bracket"></i></button>
+                </form>
+                <p class="login-hint">Default: <strong>admin</strong> / <strong>admin123</strong></p>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

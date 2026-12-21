@@ -1,0 +1,87 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Dashboard · Raise Smart{% endblock %}
+{% block heading %}Dashboard{% endblock %}
+{% block content %}
+<div class="page-head">
+    <div>
+        <h2 class="section-title" style="font-size:20px">Welcome, {{ request.user.username|title|default:"Coordinator" }} 👋</h2>
+        <div class="sub">Here's your live placement overview.</div>
+    </div>
+</div>
+
+<div class="kpi-grid">
+    <div class="kpi"><div class="kpi-icon ic-blue"><i class="fa-solid fa-user-graduate"></i></div><div class="kpi-label">Total Students</div><div class="kpi-value" data-testid="kpi-students">{{ stats.total_students }}</div></div>
+    <div class="kpi"><div class="kpi-icon ic-violet"><i class="fa-solid fa-building"></i></div><div class="kpi-label">Total Companies</div><div class="kpi-value" data-testid="kpi-companies">{{ stats.total_companies }}</div></div>
+    <div class="kpi"><div class="kpi-icon ic-cyan"><i class="fa-solid fa-file-lines"></i></div><div class="kpi-label">Applications</div><div class="kpi-value" data-testid="kpi-applications">{{ stats.total_applications }}</div></div>
+    <div class="kpi"><div class="kpi-icon ic-green"><i class="fa-solid fa-award"></i></div><div class="kpi-label">Students Placed</div><div class="kpi-value" data-testid="kpi-placed">{{ stats.placed }}</div></div>
+</div>
+<div class="kpi-grid">
+    <div class="kpi"><div class="kpi-icon ic-amber"><i class="fa-solid fa-spinner"></i></div><div class="kpi-label">In Progress</div><div class="kpi-value" data-testid="kpi-progress">{{ stats.in_progress }}</div></div>
+    <div class="kpi"><div class="kpi-icon ic-red"><i class="fa-solid fa-user-xmark"></i></div><div class="kpi-label">Not Placed</div><div class="kpi-value">{{ stats.not_placed }}</div></div>
+    <div class="kpi"><div class="kpi-icon ic-green"><i class="fa-solid fa-percent"></i></div><div class="kpi-label">Placement %</div><div class="kpi-value" data-testid="kpi-percentage">{{ stats.placement_percentage }}%</div></div>
+    <div class="kpi"><div class="kpi-icon ic-blue"><i class="fa-solid fa-indian-rupee-sign"></i></div><div class="kpi-label">Avg / High Package</div><div class="kpi-value" style="font-size:20px">{{ stats.average_package }} / {{ stats.highest_package }} <span style="font-size:12px;color:var(--muted)">LPA</span></div></div>
+</div>
+
+<div class="card mb">
+    <div class="card-head"><h3><i class="fa-solid fa-chart-line" style="color:var(--primary)"></i> Monthly Placement Trend</h3></div>
+    <div class="card-body"><div class="chart-box"><canvas id="chartMonthly"></canvas></div></div>
+</div>
+
+<div class="chart-grid grid-3 mb">
+    <div class="card"><div class="card-head"><h3>Department Placement</h3></div><div class="card-body"><div class="chart-box"><canvas id="chartDept"></canvas></div></div></div>
+    <div class="card"><div class="card-head"><h3>Company Selection</h3></div><div class="card-body"><div class="chart-box"><canvas id="chartCompany"></canvas></div></div></div>
+    <div class="card"><div class="card-head"><h3>Application Status</h3></div><div class="card-body"><div class="chart-box"><canvas id="chartStatus"></canvas></div></div></div>
+</div>
+
+<div class="chart-grid grid-2 mb">
+    <div class="card"><div class="card-head"><h3>Category-wise Placement</h3></div><div class="card-body"><div class="chart-box"><canvas id="chartCategory"></canvas></div></div></div>
+    <div class="card"><div class="card-head"><h3>Intellect-wise Placement</h3></div><div class="card-body"><div class="chart-box"><canvas id="chartIntellect"></canvas></div></div></div>
+</div>
+
+<div class="card mb">
+    <div class="card-head"><h3><i class="fa-solid fa-list-check" style="color:var(--primary)"></i> Interview Round Conversion</h3></div>
+    <div class="table-wrap">
+        <table class="data">
+            <thead><tr><th>Round</th><th>Participants</th><th>Cleared</th><th>Eliminated</th><th>Conversion %</th></tr></thead>
+            <tbody>
+                {% for r in round_conversion %}
+                <tr><td><strong>{{ r.round }}</strong></td><td>{{ r.participants }}</td><td><span class="badge b-green">{{ r.cleared }}</span></td><td><span class="badge b-red">{{ r.eliminated }}</span></td><td>{{ r.conversion }}%</td></tr>
+                {% empty %}
+                <tr><td colspan="5" class="muted" style="text-align:center;padding:20px">No interview data yet.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="chart-grid grid-2">
+    <div class="card">
+        <div class="card-head"><h3>Recent Applications</h3><a href="{% url 'application_list' %}" class="link">View all</a></div>
+        <div class="table-wrap">
+            <table class="data">
+                <thead><tr><th>Student</th><th>Company</th><th>Status</th></tr></thead>
+                <tbody>
+                    {% for a in recent_applications %}
+                    <tr><td><a class="link" href="{% url 'student_detail' a.student.pk %}">{{ a.student.name }}</a><div class="muted" style="font-size:11px">{{ a.student.roll_no }}</div></td><td>{{ a.company.company_name }}</td><td><span class="badge {% if a.status == 'Selected' %}b-green{% elif a.status == 'Rejected' %}b-red{% elif a.status == 'In Progress' %}b-amber{% else %}b-gray{% endif %}">{{ a.status }}</span></td></tr>
+                    {% empty %}<tr><td colspan="3" class="muted" style="text-align:center;padding:20px">No applications yet.</td></tr>{% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <div class="card">
+        <div class="card-head"><h3>Recent Placements</h3><a href="{% url 'placement_list' %}" class="link">View all</a></div>
+        <div class="table-wrap">
+            <table class="data">
+                <thead><tr><th>Student</th><th>Company</th><th>Package</th></tr></thead>
+                <tbody>
+                    {% for p in recent_placements %}
+                    <tr><td><a class="link" href="{% url 'student_detail' p.student.pk %}">{{ p.student.name }}</a><div class="muted" style="font-size:11px">{{ p.student.roll_no }}</div></td><td>{{ p.company.company_name }}</td><td><span class="badge b-green">{{ p.package }} LPA</span></td></tr>
+                    {% empty %}<tr><td colspan="3" class="muted" style="text-align:center;padding:20px">No placements yet.</td></tr>{% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{% static 'js/dashboard.js' %}"></script>{% endblock %}

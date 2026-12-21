@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+{% block title %}Application · PlaceHub{% endblock %}
+{% block heading %}Application Detail{% endblock %}
+{% block content %}
+<div class="page-head">
+    <div class="flex"><a href="{% url 'application_list' %}" class="btn btn-ghost btn-sm"><i class="fa-solid fa-arrow-left"></i> Back</a>
+        <div><h2 class="section-title" style="font-size:19px">{{ app.student.name }} → {{ app.company.company_name }}</h2><div class="sub">{{ app.student.roll_no }}</div></div>
+    </div>
+    <a href="{% url 'application_edit' app.pk %}" class="btn btn-primary btn-sm"><i class="fa-solid fa-pen"></i> Edit</a>
+</div>
+
+<div class="chart-grid grid-2 mb">
+    <div class="card"><div class="card-head"><h3>Student</h3></div><div class="card-body"><div class="info-grid">
+        <div class="info-item"><div class="k">Name</div><div class="v">{{ app.student.name }}</div></div>
+        <div class="info-item"><div class="k">Roll No</div><div class="v">{{ app.student.roll_no }}</div></div>
+        <div class="info-item"><div class="k">Department</div><div class="v">{{ app.student.department }}</div></div>
+        <div class="info-item"><div class="k">Category</div><div class="v">{{ app.student.category }}</div></div>
+    </div></div></div>
+    <div class="card"><div class="card-head"><h3>Company</h3><span class="badge {% if app.status == 'Selected' %}b-green{% elif app.status == 'Rejected' %}b-red{% elif app.status == 'In Progress' %}b-amber{% else %}b-cyan{% endif %}">{{ app.status }}</span></div><div class="card-body"><div class="info-grid">
+        <div class="info-item"><div class="k">Company</div><div class="v">{{ app.company.company_name }}</div></div>
+        <div class="info-item"><div class="k">Job Role</div><div class="v">{{ app.company.job_role }}</div></div>
+        <div class="info-item"><div class="k">Applied Date</div><div class="v">{{ app.applied_date }}</div></div>
+        <div class="info-item"><div class="k">Current Round</div><div class="v">{{ app.current_round|default:"—" }}</div></div>
+    </div></div></div>
+</div>
+
+<div class="card">
+    <div class="card-head"><h3><i class="fa-solid fa-timeline" style="color:var(--primary)"></i> Complete Interview History</h3><a href="{% url 'interview_tracking' %}?company={{ app.company.pk }}" class="btn btn-ghost btn-sm"><i class="fa-solid fa-list-check"></i> Update Rounds</a></div>
+    <div class="table-wrap">
+        <table class="data">
+            <thead><tr><th>Round</th><th>Round Name</th><th>Status</th><th>Performance</th><th>Attended</th><th>Remarks</th></tr></thead>
+            <tbody>
+                {% for sr in rounds %}
+                <tr>
+                    <td><strong>R{{ sr.interview_round.round_number }}</strong></td>
+                    <td>{{ sr.interview_round.round_name }}</td>
+                    <td><span class="badge {% if sr.status == 'Cleared' %}b-green{% elif sr.status == 'Eliminated' %}b-red{% elif sr.status == 'Attended' %}b-amber{% else %}b-gray{% endif %}">{{ sr.status }}</span></td>
+                    <td>{{ sr.performance|default:"—" }}</td>
+                    <td>{{ sr.attended_date|default:"—" }}</td>
+                    <td>{{ sr.remarks|default:"—" }}</td>
+                </tr>
+                {% empty %}<tr><td colspan="6"><div class="empty"><i class="fa-solid fa-list-check"></i><h4>No round records</h4><p>Use Interview Tracking to record round results.</p></div></td></tr>{% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

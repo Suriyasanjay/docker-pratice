@@ -1,0 +1,92 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Placement Management System{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}?v=3">
+    <style>
+        /* Inline safety-net: guarantees action-button icons stay centered
+           even if an old style.css is cached by the browser/server. */
+        .icon-btn { display: inline-grid !important; place-items: center !important; padding: 0 !important; line-height: 1 !important; }
+        .icon-btn i { display: block; }
+    </style>
+</head>
+<body>
+<div class="layout">
+    <aside class="sidebar" id="sidebar">
+        <div class="brand">
+            <div class="brand-mark"><i class="fa-solid fa-graduation-cap"></i></div>
+            <div class="brand-text">
+                <span class="brand-title">Raise Smart</span>
+                <span class="brand-sub">Placement System</span>
+            </div>
+        </div>
+        <nav class="nav">
+            {% with url_name=request.resolver_match.url_name %}
+            <a href="{% url 'dashboard' %}" data-testid="nav-dashboard" class="nav-link {% if url_name == 'dashboard' %}active{% endif %}"><i class="fa-solid fa-chart-line"></i> Dashboard</a>
+            <a href="{% url 'student_list' %}" data-testid="nav-students" class="nav-link {% if 'student' in url_name %}active{% endif %}"><i class="fa-solid fa-user-graduate"></i> Students</a>
+            <a href="{% url 'company_list' %}" data-testid="nav-companies" class="nav-link {% if 'company' in url_name or 'round' in url_name %}active{% endif %}"><i class="fa-solid fa-building"></i> Companies</a>
+            <a href="{% url 'application_list' %}" data-testid="nav-applications" class="nav-link {% if 'application' in url_name %}active{% endif %}"><i class="fa-solid fa-file-lines"></i> Applications</a>
+            <a href="{% url 'interview_tracking' %}" data-testid="nav-interviews" class="nav-link {% if 'interview' in url_name %}active{% endif %}"><i class="fa-solid fa-list-check"></i> Interview Tracking</a>
+            <a href="{% url 'placement_list' %}" data-testid="nav-placements" class="nav-link {% if 'placement' in url_name %}active{% endif %}"><i class="fa-solid fa-award"></i> Placements</a>
+            <a href="{% url 'analytics_page' %}" data-testid="nav-analytics" class="nav-link {% if 'analytics' in url_name %}active{% endif %}"><i class="fa-solid fa-chart-pie"></i> Analytics</a>
+            <a href="{% url 'reports_page' %}" data-testid="nav-reports" class="nav-link {% if 'report' in url_name %}active{% endif %}"><i class="fa-solid fa-file-export"></i> Reports</a>
+            <a href="{% url 'settings_page' %}" data-testid="nav-settings" class="nav-link {% if 'settings' in url_name %}active{% endif %}"><i class="fa-solid fa-gear"></i> Settings</a>
+            {% endwith %}
+        </nav>
+    </aside>
+
+    <div class="main">
+        <header class="topbar">
+            <button class="icon-btn menu-toggle" id="menuToggle" data-testid="menu-toggle"><i class="fa-solid fa-bars"></i></button>
+            <h1 class="page-title">{% block heading %}Dashboard{% endblock %}</h1>
+            <div class="topbar-right">
+                <div class="user-chip" data-testid="user-chip">
+                    <div class="avatar"><i class="fa-solid fa-user"></i></div>
+                    <span>{{ request.user.username|default:"Coordinator" }}</span>
+                </div>
+                <a href="{% url 'logout' %}" class="btn btn-ghost btn-sm" data-testid="logout-btn"><i class="fa-solid fa-right-from-bracket"></i> Logout</a>
+            </div>
+        </header>
+
+        <main class="content">
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+</div>
+
+<div class="toast-wrap" id="toastWrap" data-testid="toast-wrap">
+    {% if messages %}
+        {% for message in messages %}
+        <div class="toast toast-{{ message.tags }}" data-testid="toast">
+            <i class="fa-solid {% if message.tags == 'success' %}fa-circle-check{% elif message.tags == 'error' %}fa-circle-exclamation{% else %}fa-circle-info{% endif %}"></i>
+            <span>{{ message }}</span>
+        </div>
+        {% endfor %}
+    {% endif %}
+</div>
+
+<div class="modal-backdrop" id="confirmModal" data-testid="confirm-modal">
+    <div class="modal">
+        <h3 id="confirmTitle">Confirm</h3>
+        <p id="confirmText">Are you sure?</p>
+        <div class="modal-actions">
+            <button class="btn btn-ghost" id="confirmCancel" data-testid="confirm-cancel">Cancel</button>
+            <form method="post" id="confirmForm" style="display:inline">{% csrf_token %}
+                <button type="submit" class="btn btn-danger" id="confirmOk" data-testid="confirm-ok">Delete</button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="{% static 'js/api.js' %}"></script>
+<script src="{% static 'js/app.js' %}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,91 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}{{ company.company_name }} · Raise Smart{% endblock %}
+{% block heading %}Company Detail{% endblock %}
+{% block content %}
+<div class="page-head">
+    <div class="flex"><a href="{% url 'company_list' %}" class="btn btn-ghost btn-sm"><i class="fa-solid fa-arrow-left"></i> Back</a>
+        <div><h2 class="section-title" style="font-size:19px">{{ company.company_name }}</h2><div class="sub">{{ company.job_role }} · {{ company.package }} LPA</div></div>
+    </div>
+    <a href="{% url 'company_edit' company.pk %}" class="btn btn-primary btn-sm"><i class="fa-solid fa-pen"></i> Edit</a>
+</div>
+
+<div class="chart-grid grid-2 mb">
+    <div class="card"><div class="card-head"><h3>Company Information</h3><span class="badge {% if company.status == 'Completed' %}b-green{% elif company.status == 'Ongoing' %}b-amber{% else %}b-cyan{% endif %}">{{ company.status }}</span></div>
+        <div class="card-body"><div class="info-grid">
+            <div class="info-item"><div class="k">Job Role</div><div class="v">{{ company.job_role }}</div></div>
+            <div class="info-item"><div class="k">Package</div><div class="v"><span class="badge b-blue">{{ company.package }} LPA</span></div></div>
+            <div class="info-item"><div class="k">Drive Date</div><div class="v">{{ company.drive_date|default:"—" }}</div></div>
+            <div class="info-item"><div class="k">Applicants</div><div class="v">{{ company.applicant_count }}</div></div>
+            <div class="info-item"><div class="k">Selected</div><div class="v"><span class="badge b-green">{{ company.selected_count }}</span></div></div>
+            <div class="info-item full" style="grid-column:1/-1"><div class="k">Remarks</div><div class="v" style="font-weight:400">{{ company.remarks|default:"—" }}</div></div>
+        </div></div>
+    </div>
+
+    <div class="card"><div class="card-head"><h3><i class="fa-solid fa-layer-group" style="color:var(--primary)"></i> Interview Rounds</h3></div>
+        <div class="card-body">
+            <div class="timeline mb">
+                {% for r in rounds %}
+                <div class="timeline-item">
+                    <div class="tl-dot ic-blue">{{ r.round_number }}</div>
+                    <div style="flex:1">
+                        <div class="flex between"><strong>{{ r.round_name }}</strong>
+                            <div class="flex">
+                                <button class="icon-btn" style="width:28px;height:28px" title="Delete round" data-confirm-url="{% url 'round_delete' r.pk %}" data-confirm-title="Delete round" data-confirm-text="Delete round '{{ r.round_name }}'?"><i class="fa-solid fa-trash" style="font-size:11px"></i></button>
+                            </div>
+                        </div>
+                        {% if r.description %}<div class="muted" style="font-size:12px">{{ r.description }}</div>{% endif %}
+                    </div>
+                </div>
+                {% empty %}<div class="muted">No rounds yet. Add the first round below.</div>{% endfor %}
+            </div>
+            <form method="post" action="{% url 'round_add' company.pk %}" class="card" style="box-shadow:none;padding:14px">
+                {% csrf_token %}
+                <div class="flex wrap" style="align-items:end;gap:10px">
+                    <div class="filter-item" style="width:80px"><label>Round #</label>{{ round_form.round_number }}</div>
+                    <div class="filter-item" style="flex:1;min-width:160px"><label>Round Name</label>{{ round_form.round_name }}</div>
+                    <button type="submit" class="btn btn-primary btn-sm" data-testid="add-round-btn"><i class="fa-solid fa-plus"></i> Add Round</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-head"><h3><i class="fa-solid fa-users" style="color:var(--primary)"></i> Applicants &amp; Round Progress</h3><a href="{% url 'interview_tracking' %}?company={{ company.pk }}" class="btn btn-ghost btn-sm"><i class="fa-solid fa-list-check"></i> Track Rounds</a></div>
+    <div class="table-wrap">
+        <table class="data">
+            <thead><tr><th>Student</th><th>Roll No</th><th>Round Progress</th><th>Status</th></tr></thead>
+            <tbody>
+                {% for a in applications %}
+                <tr>
+                    <td><a class="link" href="{% url 'student_detail' a.student.pk %}">{{ a.student.name }}</a></td>
+                    <td>{{ a.student.roll_no }}</td>
+                    <td><div class="stepper">
+                        {% for sr in a.student_rounds.all %}
+                            <span class="step {% if sr.status == 'Cleared' %}done{% elif sr.status == 'Eliminated' %}fail{% elif sr.status == 'Attended' %}cur{% endif %}">R{{ sr.interview_round.round_number }}</span>
+                        {% empty %}<span class="muted">—</span>{% endfor %}
+                    </div></td>
+                    <td><span class="badge {% if a.status == 'Selected' %}b-green{% elif a.status == 'Rejected' %}b-red{% elif a.status == 'In Progress' %}b-amber{% else %}b-gray{% endif %}">{{ a.status }}</span></td>
+                </tr>
+                {% empty %}<tr><td colspan="4"><div class="empty"><i class="fa-solid fa-users"></i><h4>No applicants</h4></div></td></tr>{% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="card mt">
+    <div class="card-head"><h3><i class="fa-solid fa-award" style="color:var(--success)"></i> Selected Students</h3></div>
+    <div class="table-wrap">
+        <table class="data">
+            <thead><tr><th>Student</th><th>Roll No</th><th>Department</th></tr></thead>
+            <tbody>
+                {% for a in selected %}
+                <tr><td><a class="link" href="{% url 'student_detail' a.student.pk %}">{{ a.student.name }}</a></td><td>{{ a.student.roll_no }}</td><td>{{ a.student.department }}</td></tr>
+                {% empty %}<tr><td colspan="3" class="muted" style="text-align:center;padding:18px">No students selected yet.</td></tr>{% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{% static 'js/companies.js' %}"></script>{% endblock %}

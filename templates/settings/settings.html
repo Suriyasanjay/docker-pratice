@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+{% block title %}Settings · Raise Smart{% endblock %}
+{% block heading %}Settings{% endblock %}
+{% block content %}
+<div class="page-head"><div><h2 class="section-title" style="font-size:18px">System Settings</h2><div class="sub">Configuration reference for the placement coordinator.</div></div></div>
+
+<div class="chart-grid grid-2 mb">
+    <div class="card"><div class="card-head"><h3><i class="fa-solid fa-database" style="color:var(--primary)"></i> Data Overview</h3></div>
+        <div class="card-body"><div class="info-grid">
+            <div class="info-item"><div class="k">Students</div><div class="v">{{ db_counts.students }}</div></div>
+            <div class="info-item"><div class="k">Companies</div><div class="v">{{ db_counts.companies }}</div></div>
+            <div class="info-item"><div class="k">Applications</div><div class="v">{{ db_counts.applications }}</div></div>
+            <div class="info-item"><div class="k">Placements</div><div class="v">{{ db_counts.placements }}</div></div>
+        </div></div>
+    </div>
+    <div class="card"><div class="card-head"><h3><i class="fa-solid fa-user-shield" style="color:var(--primary)"></i> Account</h3></div>
+        <div class="card-body"><div class="info-grid">
+            <div class="info-item"><div class="k">Logged in as</div><div class="v">{{ request.user.username }}</div></div>
+            <div class="info-item"><div class="k">Role</div><div class="v">Placement Coordinator</div></div>
+            <div class="info-item full" style="grid-column:1/-1"><div class="k">Admin panel</div><div class="v"><a class="link" href="/django-admin/">Open Django Admin →</a></div></div>
+        </div></div>
+    </div>
+</div>
+
+<div class="chart-grid grid-2">
+    <div class="card"><div class="card-head"><h3>Student Categories</h3></div><div class="card-body"><div class="tag-row">{% for v, l in category_choices %}<span class="badge b-blue">{{ l }}</span>{% endfor %}</div></div></div>
+    <div class="card"><div class="card-head"><h3>Company Status Options</h3></div><div class="card-body"><div class="tag-row">{% for v, l in company_status_choices %}<span class="badge b-cyan">{{ l }}</span>{% endfor %}</div></div></div>
+    <div class="card"><div class="card-head"><h3>Application Status Options</h3></div><div class="card-body"><div class="tag-row">{% for v, l in application_status_choices %}<span class="badge b-amber">{{ l }}</span>{% endfor %}</div></div></div>
+    <div class="card"><div class="card-head"><h3>Round Status Options</h3></div><div class="card-body"><div class="tag-row">{% for v, l in round_status_choices %}<span class="badge b-gray">{{ l }}</span>{% endfor %}</div></div></div>
+</div>
+{% endblock %}

@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% block title %}Reports · Raise Smart{% endblock %}
+{% block heading %}Reports{% endblock %}
+{% block content %}
+<div class="page-head"><div><h2 class="section-title" style="font-size:18px">Reports Center</h2><div class="sub">Preview, filter, print and export any report to Excel or CSV.</div></div></div>
+
+<div class="chart-grid grid-3">
+    {% for key, name in reports.items %}
+    <a href="{% url 'report_preview' key %}" class="report-tile" data-testid="report-{{ key }}">
+        <div class="ri {% cycle 'ic-blue' 'ic-green' 'ic-amber' 'ic-cyan' 'ic-violet' 'ic-red' %}"><i class="fa-solid fa-file-lines"></i></div>
+        <div><strong>{{ name }}</strong><div class="muted" style="font-size:12px">Preview &amp; export</div></div>
+    </a>
+    {% endfor %}
+</div>
+{% endblock %}

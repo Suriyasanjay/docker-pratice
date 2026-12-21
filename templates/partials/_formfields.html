@@ -1,0 +1,15 @@
+<div class="form-grid">
+    {% for field in form %}
+        <div class="form-group {% if field.name == 'remarks' or field.name == 'description' %}full{% endif %}">
+            {% if field.field.widget.input_type == 'checkbox' %}
+                <label>{{ field.label }}</label>
+                <div class="check-row">{{ field }} <span class="muted">Yes</span></div>
+            {% else %}
+                <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                {{ field }}
+            {% endif %}
+            {% if field.help_text %}<span class="help">{{ field.help_text }}</span>{% endif %}
+            {% if field.errors %}<ul class="errorlist">{% for e in field.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+        </div>
+    {% endfor %}
+</div>

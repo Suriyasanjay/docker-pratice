@@ -1,0 +1,73 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Students · PlaceHub{% endblock %}
+{% block heading %}Students{% endblock %}
+{% block content %}
+<div class="page-head">
+    <div><h2 class="section-title" style="font-size:18px">Student Directory</h2><div class="sub">{{ page_obj.paginator.count }} student(s) total</div></div>
+    <div class="flex wrap">
+        <form method="post" action="{% url 'student_import' %}" enctype="multipart/form-data" id="importForm" style="display:none">{% csrf_token %}{{ import_form.file }}</form>
+        <button class="btn btn-ghost btn-sm" onclick="document.getElementById('id_file').click()" data-testid="import-btn"><i class="fa-solid fa-file-import"></i> Import Excel/CSV</button>
+        <a class="btn btn-ghost btn-sm" href="{% url 'student_import_template' %}" data-testid="import-template-btn"><i class="fa-solid fa-file-arrow-down"></i> Template</a>
+        <a class="btn btn-ghost btn-sm" href="{% url 'student_export' %}?format=xlsx" data-testid="export-xlsx-btn"><i class="fa-solid fa-file-excel"></i> Export</a>
+        <a class="btn btn-primary btn-sm" href="{% url 'student_create' %}" data-testid="add-student-btn"><i class="fa-solid fa-plus"></i> Add Student</a>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <form method="get" id="filterForm">
+            <div class="toolbar">
+                <div class="search-box"><i class="fa-solid fa-magnifying-glass"></i><input type="text" name="search" value="{{ search }}" placeholder="Search by roll no, name or email…" data-testid="student-search"></div>
+                <button class="btn btn-primary btn-sm" type="submit"><i class="fa-solid fa-magnifying-glass"></i> Search</button>
+            </div>
+            <div class="filter-panel">
+                <div class="filter-item"><label>Department</label><select class="form-control form-select" name="department" data-autosubmit data-testid="filter-department"><option value="">All</option>{% for d in departments %}<option value="{{ d }}" {% if filters.department == d %}selected{% endif %}>{{ d }}</option>{% endfor %}</select></div>
+                <div class="filter-item"><label>Specialization</label><select class="form-control form-select" name="specialization" data-autosubmit><option value="">All</option>{% for s in specializations %}<option value="{{ s }}" {% if filters.specialization == s %}selected{% endif %}>{{ s }}</option>{% endfor %}</select></div>
+                <div class="filter-item"><label>Year</label><select class="form-control form-select" name="passout_year" data-autosubmit><option value="">All</option>{% for y in years %}<option value="{{ y }}" {% if filters.passout_year == y|stringformat:'s' %}selected{% endif %}>{{ y }}</option>{% endfor %}</select></div>
+                <div class="filter-item"><label>Category</label><select class="form-control form-select" name="category" data-autosubmit><option value="">All</option>{% for c in categories %}<option value="{{ c }}" {% if filters.category == c %}selected{% endif %}>{{ c }}</option>{% endfor %}</select></div>
+                <div class="filter-item"><label>Intellect</label><select class="form-control form-select" name="intellect" data-autosubmit><option value="">All</option>{% for i in intellects %}<option value="{{ i }}" {% if filters.intellect == i %}selected{% endif %}>{{ i }}</option>{% endfor %}</select></div>
+                <div class="filter-item"><label>Placement</label><select class="form-control form-select" name="placement_status" data-autosubmit data-testid="filter-placement"><option value="">All</option><option value="Placed" {% if placement_status == 'Placed' %}selected{% endif %}>Placed</option><option value="In Progress" {% if placement_status == 'In Progress' %}selected{% endif %}>In Progress</option><option value="Not Placed" {% if placement_status == 'Not Placed' %}selected{% endif %}>Not Placed</option></select></div>
+                <a href="{% url 'student_list' %}" class="btn btn-ghost btn-sm">Reset</a>
+            </div>
+        </form>
+
+        <div class="table-wrap mt">
+            <table class="data" data-testid="students-table">
+                <thead><tr>
+                    <th style="width:36px"><input type="checkbox" id="selectAll" class="form-check"></th>
+                    <th>Roll No</th><th>Name</th><th>Department</th><th>Specialization</th><th>Year</th><th>Category</th><th>Intellect</th><th>Placement</th><th>Actions</th>
+                </tr></thead>
+                <tbody>
+                    {% for s in page_obj %}
+                    <tr>
+                        <td><input type="checkbox" class="form-check row-check" value="{{ s.pk }}"></td>
+                        <td><strong>{{ s.roll_no }}</strong></td>
+                        <td><a class="link" href="{% url 'student_detail' s.pk %}">{{ s.name }}</a></td>
+                        <td>{{ s.department }}</td>
+                        <td>{{ s.specialization|default:"—" }}</td>
+                        <td>{{ s.passout_year }}</td>
+                        <td><span class="badge b-blue">{{ s.category }}</span></td>
+                        <td>{{ s.intellect|default:"—" }}</td>
+                        <td>{% with st=s.placement_status %}<span class="badge {% if st == 'Placed' %}b-green{% elif st == 'In Progress' %}b-amber{% else %}b-gray{% endif %}">{{ st }}</span>{% endwith %}</td>
+                        <td>
+                            <div class="flex">
+                                <a class="icon-btn" style="width:30px;height:30px" href="{% url 'student_edit' s.pk %}" title="Edit" data-testid="edit-student-{{ s.pk }}"><i class="fa-solid fa-pen"></i></a>
+                                <button class="icon-btn" style="width:30px;height:30px" title="Delete" data-testid="delete-student-{{ s.pk }}" data-confirm-url="{% url 'student_delete' s.pk %}" data-confirm-title="Delete student" data-confirm-text="Delete {{ s.name }} ({{ s.roll_no }})? This cannot be undone."><i class="fa-solid fa-trash"></i></button>
+                            </div>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="10"><div class="empty"><i class="fa-solid fa-user-slash"></i><h4>No students found</h4><p>Add a student or adjust your filters.</p></div></td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% include 'partials/pagination.html' %}
+    </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="{% static 'js/students.js' %}"></script>
+<script>document.getElementById('id_file').addEventListener('change', function(){ if(this.files.length) document.getElementById('importForm').submit(); });</script>
+{% endblock %}

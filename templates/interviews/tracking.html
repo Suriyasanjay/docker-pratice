@@ -1,0 +1,75 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Interview Tracking · Raise Smart{% endblock %}
+{% block heading %}Interview Tracking{% endblock %}
+{% block content %}
+<div class="page-head"><div><h2 class="section-title" style="font-size:18px">Round-wise Result Tracking</h2><div class="sub">Select a company &amp; round, then update each student's result. Clearing the final round auto-creates a placement.</div></div></div>
+
+<div class="card mb"><div class="card-body">
+    <form method="get" class="flex wrap" style="align-items:end;gap:14px">
+        <div class="filter-item" style="min-width:240px"><label>Company</label>
+            <select class="form-control form-select" name="company" onchange="this.form.submit()" data-testid="track-company">
+                <option value="">— Select company —</option>
+                {% for c in companies %}<option value="{{ c.pk }}" {% if company and company.pk == c.pk %}selected{% endif %}>{{ c.company_name }}</option>{% endfor %}
+            </select>
+        </div>
+        {% if company %}
+        <div class="filter-item" style="min-width:240px"><label>Round</label>
+            <select class="form-control form-select" name="round" onchange="this.form.submit()" data-testid="track-round">
+                <option value="">— Select round —</option>
+                {% for r in rounds %}<option value="{{ r.pk }}" {% if selected_round and selected_round.pk == r.pk %}selected{% endif %}>Round {{ r.round_number }} · {{ r.round_name }}</option>{% endfor %}
+            </select>
+        </div>
+        {% endif %}
+    </form>
+</div></div>
+
+{% if company and selected_round %}
+<form method="post">
+    {% csrf_token %}
+    <input type="hidden" name="company" value="{{ company.pk }}">
+    <input type="hidden" name="round" value="{{ selected_round.pk }}">
+    <div class="card">
+        <div class="card-head">
+            <h3>{{ company.company_name }} · Round {{ selected_round.round_number }}: {{ selected_round.round_name }}</h3>
+            <div class="flex">
+                <select class="form-control form-select btn-sm" id="bulkStatus" style="padding:7px 10px" data-testid="bulk-status">
+                    <option value="">Bulk set…</option>{% for s in status_choices %}<option value="{{ s }}">{{ s }}</option>{% endfor %}
+                </select>
+                <button class="btn btn-ghost btn-sm" id="bulkApply" data-testid="bulk-apply">Apply to selected</button>
+                <button type="submit" class="btn btn-primary btn-sm" data-testid="save-rounds-btn"><i class="fa-solid fa-floppy-disk"></i> Save</button>
+            </div>
+        </div>
+        <div class="table-wrap">
+            <table class="data">
+                <thead><tr>
+                    <th style="width:34px"><input type="checkbox" id="trackSelectAll" class="form-check"></th>
+                    <th>Student</th><th>Roll No</th><th>Status</th><th>Performance</th><th>Remarks</th>
+                </tr></thead>
+                <tbody>
+                    {% for row in rows %}
+                    <tr>
+                        <td><input type="checkbox" class="form-check track-check" data-app="{{ row.app.pk }}"></td>
+                        <td>{{ row.student.name }}</td>
+                        <td>{{ row.student.roll_no }}</td>
+                        <td>
+                            <select class="form-control form-select" name="status_{{ row.app.pk }}" data-testid="status-{{ row.app.pk }}">
+                                {% for s in status_choices %}<option value="{{ s }}" {% if row.status == s %}selected{% endif %}>{{ s }}</option>{% endfor %}
+                            </select>
+                        </td>
+                        <td><input class="form-control" name="performance_{{ row.app.pk }}" value="{{ row.performance }}" placeholder="e.g. Good"></td>
+                        <td><input class="form-control" name="remarks_{{ row.app.pk }}" value="{{ row.remarks }}" placeholder="Optional"></td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="6"><div class="empty"><i class="fa-solid fa-users"></i><h4>No applicants</h4><p>Add applications for this company first.</p></div></td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</form>
+{% else %}
+<div class="card"><div class="card-body"><div class="empty"><i class="fa-solid fa-list-check"></i><h4>Select a company and round</h4><p>Choose a company and interview round above to begin tracking student results.</p></div></div></div>
+{% endif %}
+{% endblock %}
+{% block scripts %}<script src="{% static 'js/interviews.js' %}"></script>{% endblock %}

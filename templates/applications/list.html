@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+{% block title %}Applications · PlaceHub{% endblock %}
+{% block heading %}Applications{% endblock %}
+{% block content %}
+<div class="page-head">
+    <div><h2 class="section-title" style="font-size:18px">Student Applications</h2><div class="sub">{{ page_obj.paginator.count }} application(s)</div></div>
+    <a class="btn btn-primary btn-sm" href="{% url 'application_create' %}" data-testid="add-application-btn"><i class="fa-solid fa-plus"></i> Add Application</a>
+</div>
+<div class="card"><div class="card-body">
+    <form method="get">
+        <div class="toolbar">
+            <div class="search-box"><i class="fa-solid fa-magnifying-glass"></i><input type="text" name="search" value="{{ search }}" placeholder="Search student or company…" data-testid="application-search"></div>
+            <select class="form-control form-select" name="company" data-autosubmit style="max-width:200px"><option value="">All companies</option>{% for c in companies %}<option value="{{ c.pk }}" {% if company == c.pk|stringformat:'s' %}selected{% endif %}>{{ c.company_name }}</option>{% endfor %}</select>
+            <select class="form-control form-select" name="status" data-autosubmit style="max-width:170px"><option value="">All statuses</option>{% for s in statuses %}<option value="{{ s }}" {% if status == s %}selected{% endif %}>{{ s }}</option>{% endfor %}</select>
+            <button class="btn btn-primary btn-sm" type="submit">Search</button>
+            <a href="{% url 'application_list' %}" class="btn btn-ghost btn-sm">Reset</a>
+        </div>
+    </form>
+    <div class="table-wrap mt">
+        <table class="data" data-testid="applications-table">
+            <thead><tr><th>Student</th><th>Roll No</th><th>Company</th><th>Applied Date</th><th>Current Round</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody>
+                {% for a in page_obj %}
+                <tr>
+                    <td><a class="link" href="{% url 'student_detail' a.student.pk %}">{{ a.student.name }}</a></td>
+                    <td>{{ a.student.roll_no }}</td>
+                    <td><a class="link" href="{% url 'company_detail' a.company.pk %}">{{ a.company.company_name }}</a></td>
+                    <td>{{ a.applied_date }}</td>
+                    <td>{{ a.current_round|default:"—" }}</td>
+                    <td><span class="badge {% if a.status == 'Selected' %}b-green{% elif a.status == 'Rejected' %}b-red{% elif a.status == 'In Progress' %}b-amber{% elif a.status == 'Withdrawn' %}b-gray{% else %}b-cyan{% endif %}">{{ a.status }}</span></td>
+                    <td><div class="flex">
+                        <a class="icon-btn" style="width:30px;height:30px" href="{% url 'application_detail' a.pk %}" title="View"><i class="fa-solid fa-eye"></i></a>
+                        <a class="icon-btn" style="width:30px;height:30px" href="{% url 'application_edit' a.pk %}" title="Edit"><i class="fa-solid fa-pen"></i></a>
+                        <button class="icon-btn" style="width:30px;height:30px" title="Delete" data-confirm-url="{% url 'application_delete' a.pk %}" data-confirm-title="Delete application" data-confirm-text="Delete this application?"><i class="fa-solid fa-trash"></i></button>
+                    </div></td>
+                </tr>
+                {% empty %}<tr><td colspan="7"><div class="empty"><i class="fa-solid fa-file-lines"></i><h4>No applications</h4><p>Create an application to link a student to a company.</p></div></td></tr>{% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% include 'partials/pagination.html' %}
+</div></div>
+{% endblock %}

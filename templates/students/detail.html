@@ -1,0 +1,75 @@
+{% extends 'base.html' %}
+{% block title %}{{ student.name }} · PlaceHub{% endblock %}
+{% block heading %}Student Profile{% endblock %}
+{% block content %}
+<div class="page-head">
+    <div class="flex"><a href="{% url 'student_list' %}" class="btn btn-ghost btn-sm"><i class="fa-solid fa-arrow-left"></i> Back</a>
+        <div><h2 class="section-title" style="font-size:19px">{{ student.name }}</h2><div class="sub">{{ student.roll_no }} · {{ student.department }}</div></div>
+    </div>
+    <a href="{% url 'student_edit' student.pk %}" class="btn btn-primary btn-sm"><i class="fa-solid fa-pen"></i> Edit</a>
+</div>
+
+<div class="chart-grid grid-2 mb">
+    <div class="card"><div class="card-head"><h3>Student Information</h3>{% with st=student.placement_status %}<span class="badge {% if st == 'Placed' %}b-green{% elif st == 'In Progress' %}b-amber{% else %}b-gray{% endif %}">{{ st }}</span>{% endwith %}</div>
+        <div class="card-body"><div class="info-grid">
+            <div class="info-item"><div class="k">Department</div><div class="v">{{ student.department }}</div></div>
+            <div class="info-item"><div class="k">Specialization</div><div class="v">{{ student.specialization|default:"—" }}</div></div>
+            <div class="info-item"><div class="k">Passout Year</div><div class="v">{{ student.passout_year }}</div></div>
+            <div class="info-item"><div class="k">Gender</div><div class="v">{{ student.gender|default:"—" }}</div></div>
+            <div class="info-item"><div class="k">Category</div><div class="v"><span class="badge b-blue">{{ student.category }}</span></div></div>
+            <div class="info-item"><div class="k">Intellect</div><div class="v">{{ student.intellect|default:"—" }}</div></div>
+            <div class="info-item"><div class="k">Email</div><div class="v">{{ student.email|default:"—" }}</div></div>
+            <div class="info-item"><div class="k">Phone</div><div class="v">{{ student.phone|default:"—" }}</div></div>
+            <div class="info-item"><div class="k">OD Start Date</div><div class="v">{{ student.od_start_date|default:"—" }}</div></div>
+            <div class="info-item"><div class="k">Original Marksheet</div><div class="v">{% if student.original_marksheet_received %}<span class="badge b-green">Received</span>{% else %}<span class="badge b-amber">Pending</span>{% endif %}</div></div>
+        </div></div>
+    </div>
+    <div class="card"><div class="card-head"><h3>Final Placement</h3></div>
+        <div class="card-body">
+            {% if student.placement %}
+                <div class="info-grid">
+                    <div class="info-item"><div class="k">Company</div><div class="v">{{ student.placement.company.company_name }}</div></div>
+                    <div class="info-item"><div class="k">Job Role</div><div class="v">{{ student.placement.job_role }}</div></div>
+                    <div class="info-item"><div class="k">Package</div><div class="v"><span class="badge b-green">{{ student.placement.package }} LPA</span></div></div>
+                    <div class="info-item"><div class="k">Placement Date</div><div class="v">{{ student.placement.placement_date }}</div></div>
+                </div>
+            {% else %}
+                <div class="empty"><i class="fa-solid fa-award"></i><h4>Not placed yet</h4><p>This student has no final placement record.</p></div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-head"><h3><i class="fa-solid fa-timeline" style="color:var(--primary)"></i> Application &amp; Interview History</h3></div>
+    <div class="card-body stack">
+        {% for app in applications %}
+        <div class="card" style="box-shadow:none">
+            <div class="card-head">
+                <div class="flex"><strong>{{ app.company.company_name }}</strong> <span class="muted">· {{ app.company.job_role }}</span></div>
+                <span class="badge {% if app.status == 'Selected' %}b-green{% elif app.status == 'Rejected' %}b-red{% elif app.status == 'In Progress' %}b-amber{% else %}b-gray{% endif %}">{{ app.status }}</span>
+            </div>
+            <div class="card-body">
+                <div class="stepper mb">
+                    {% for sr in app.student_rounds.all %}
+                        <div class="step {% if sr.status == 'Cleared' %}done{% elif sr.status == 'Eliminated' %}fail{% elif sr.status == 'Attended' %}cur{% endif %}">
+                            <span>R{{ sr.interview_round.round_number }} {{ sr.interview_round.round_name }}</span>
+                            <span class="muted">· {{ sr.status }}</span>
+                        </div>
+                        {% if not forloop.last %}<i class="fa-solid fa-chevron-right muted" style="font-size:10px"></i>{% endif %}
+                    {% empty %}
+                        <span class="muted">No round records yet.</span>
+                    {% endfor %}
+                </div>
+                <div class="flex between wrap">
+                    <span class="muted">Applied: {{ app.applied_date }} · Current round: {{ app.current_round|default:"—" }}</span>
+                    <a href="{% url 'application_detail' app.pk %}" class="link">View application →</a>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="empty"><i class="fa-solid fa-file-lines"></i><h4>No applications</h4><p>This student hasn't applied to any company yet.</p></div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}
