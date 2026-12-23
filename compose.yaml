@@ -1,17 +1,14 @@
 services:
-  web:
-    build:
-      context: .
-      dockerfile: Dockerfile
-    image: raise-smart:latest
-    container_name: raise-smart
-    ports:
-      - "8000:8000"
-    environment:
-      PYTHONDONTWRITEBYTECODE: "1"
-      PYTHONUNBUFFERED: "1"
-    # Persist the existing SQLite database on the host.
-    # This assumes core/settings.py stores it at BASE_DIR / "db.sqlite3".
-    volumes:
-      - ./db.sqlite3:/app/db.sqlite3
-    restart: unless-stopped
+    web:
+      build:
+        context: .
+        dockerfile: Dockerfile
+      image: placementhub:v4
+      container_name: placement_records
+      ports:
+        - "8005:8000"
+      environment:
+        PYTHONDONTWRITEBYTECODE: "1"
+        PYTHONUNBUFFERED: "1"
+
+      restart: unless-stopped 
