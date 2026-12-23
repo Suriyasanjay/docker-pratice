@@ -774,12 +774,24 @@ def _build_report(report_type, request):
         ]
     elif report_type == "department_placement":
         d = analytics.department_placement()
+
+        selected_department = request.GET.get("department")
+
         headers = ["Department", "Total Students", "Placed", "Placement %"]
         rows = []
+
         for i, label in enumerate(d["labels"]):
+
+            # Filter department
+            if selected_department and label != selected_department:
+                continue
+
             total = d["total"][i]
             placed = d["placed"][i]
-            rows.append([label, total, placed, round(placed / total * 100, 2) if total else 0])
+
+            percentage = round((placed / total) * 100, 2) if total else 0
+
+            rows.append([label, total, placed, percentage])
     elif report_type == "salary":
         placements = Placement.objects.select_related("student", "company").order_by("-package")
         headers = ["Roll No", "Name", "Company", "Package (LPA)", "Date"]
