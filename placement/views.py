@@ -839,12 +839,24 @@ def _build_report(report_type, request):
             rows.append([label, total, placed, percentage])
     elif report_type == "intellect_placement":
         d = analytics.intellect_placement()
+
+        selected_intellect = request.GET.get("intellect")
+
         headers = ["Intellect", "Total Students", "Placed", "Placement %"]
         rows = []
+
         for i, label in enumerate(d["labels"]):
+
+            # Filter by Intellect
+            if selected_intellect and label != selected_intellect:
+                continue
+
             total = d["total"][i]
             placed = d["placed"][i]
-            rows.append([label, total, placed, round(placed / total * 100, 2) if total else 0])
+
+            percentage = round((placed / total) * 100, 2) if total else 0
+
+            rows.append([label, total, placed, percentage])
     else:
         headers, rows = [], []
     return headers, rows
