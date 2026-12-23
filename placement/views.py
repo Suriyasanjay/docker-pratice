@@ -819,12 +819,24 @@ def _build_report(report_type, request):
         ]
     elif report_type == "category_placement":
         d = analytics.category_placement()
+
+        selected_category = request.GET.get("category")
+
         headers = ["Category", "Total Students", "Placed", "Placement %"]
         rows = []
+
         for i, label in enumerate(d["labels"]):
+
+            # Filter by category
+            if selected_category and label != selected_category:
+                continue
+
             total = d["total"][i]
             placed = d["placed"][i]
-            rows.append([label, total, placed, round(placed / total * 100, 2) if total else 0])
+
+            percentage = round((placed / total) * 100, 2) if total else 0
+
+            rows.append([label, total, placed, percentage])
     elif report_type == "intellect_placement":
         d = analytics.intellect_placement()
         headers = ["Intellect", "Total Students", "Placed", "Placement %"]
