@@ -96,15 +96,7 @@ def department_placement(params=None):
         .order_by("-total")
     )
     labels, totals, placed = [], [], []
-    for d in depts:
-        labels.append(d["department"])
-        totals.append(d["total"])
-        placed.append(
-            Placement.objects.filter(
-                student__department=d["department"],
-                student__in=students,
-            ).count()
-        )
+    
     return {"labels": labels, "total": totals, "placed": placed}
 
 

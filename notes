@@ -1,0 +1,4 @@
+create folder structure 
+.github (folder)
+     workflows (folder)
+        docker-publish.yaml or yml file 

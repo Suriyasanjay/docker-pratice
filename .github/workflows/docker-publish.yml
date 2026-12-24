@@ -1,6 +1,5 @@
 name: Build and Push Django Image
 
-
 on:
   push:
     branches:

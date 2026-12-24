@@ -1,14 +1,15 @@
 services:
-    web:
-      build:
-        context: .
-        dockerfile: Dockerfile
-      image: placementhub:v4
-      container_name: placement_records
-      ports:
-        - "8005:8000"
-      environment:
-        PYTHONDONTWRITEBYTECODE: "1"
-        PYTHONUNBUFFERED: "1"
+      web:
+        build:
+           context: .
+           dockerfile: Dockerfile
+        image: placement:v5
+        container_name: placement_record
 
-      restart: unless-stopped 
+        ports:
+           - "8005:8000"
+        environment:
+          PYTHONDONTWRITEBYTECODE: "1"
+          PYTHONUNBUFFERED: "1"
+
+        restart: unless-stopped
